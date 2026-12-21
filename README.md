@@ -10,20 +10,15 @@ Skills and prompts I use with Claude and other agents. Browse them at **[skills.
 
 ### Install
 
-Claude Code, as plugins:
-
-```
-/plugin marketplace add manish-basargekar/skills
-/plugin install url-design@mnsh
-```
-
-Any agent (Claude Code, Cursor, Codex and others), with the [skills CLI](https://skills.sh):
+Into any agent (Claude Code, Codex, Cursor, Gemini CLI, OpenCode and others), with the [skills CLI](https://skills.sh):
 
 ```
 npx skills add manish-basargekar/skills
 ```
 
-Claude apps: download `url-design.zip` from [skills.mnsh.me/url-design](https://skills.mnsh.me/url-design) and upload it under Skills in settings.
+Or download a skill's zip from [skills.mnsh.me](https://skills.mnsh.me) and unzip it into your agent's skills folder.
+
+Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`.
 
 ## Prompts
 

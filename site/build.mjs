@@ -73,7 +73,7 @@ write(
     path: "/",
     title: "",
     tab: "skills",
-    description: "Skills and prompts I use with Claude and other agents. Free to install and copy.",
+    description: "Skills and prompts I use with my AI agents. Free to install and copy.",
     body: `
 <p class="muted">Skills I give my agents. Install, copy, change.</p>
 
@@ -98,10 +98,7 @@ ${elsewhere
 </section>`
   )
   .join("\n")}
-
-<h3>Install all of mine</h3>
-${copyBlock(`npx skills add ${site.repoSlug}`)}${copyBlock(`/plugin marketplace add ${site.repoSlug}`)}
-<p class="muted">The second is for Claude Code; then <code>/plugin install &lt;name&gt;@${site.marketplace}</code>.</p>`,
+`,
   })
 );
 
@@ -125,11 +122,8 @@ for (const s of skills) {
 <p>${esc(s.summary)}</p>
 
 <h3>Install</h3>
-<p class="muted">Claude Code</p>
-${copyBlock(`/plugin marketplace add ${site.repoSlug}`)}${copyBlock(`/plugin install ${s.plugin}@${site.marketplace}`)}
-<p class="muted">Any agent</p>
 ${copyBlock(`npx skills add ${site.repoSlug} --skill ${s.slug}`)}
-<p class="muted">Claude apps: upload <a href="/${zipName}" download>${zipName}</a> under Skills in settings.</p>
+<p class="muted">Works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode and most other agents. Or download <a href="/${zipName}" download>${zipName}</a> and unzip it into your agent's skills folder.</p>
 
 <h3>Try</h3>
 ${s.tryPrompts.map((p) => copyBlock(p)).join("")}
@@ -154,7 +148,7 @@ write(
     path: "/prompts",
     title: "Prompts",
     tab: "prompts",
-    description: "Prompts I reuse with Claude. Copy them as they are or make them yours.",
+    description: "Prompts I reuse with my AI agents. Copy them as they are or make them yours.",
     body: `
 <p class="muted">Longer prompts I reuse. Copy as is, or make them yours.</p>
 
