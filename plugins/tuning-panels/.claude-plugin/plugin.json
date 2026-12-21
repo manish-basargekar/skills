@@ -1,0 +1,10 @@
+{
+  "name": "tuning-panels",
+  "version": "1.0.0",
+  "description": "Add a live tuning panel (sliders, colours, springs, easing, presets) to a prototype, sketch or app, with Tweakpane, DialKit or Toolcraft.",
+  "author": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
+  "homepage": "https://skills.mnsh.me/tuning-panels",
+  "repository": "https://github.com/manish-basargekar/skills",
+  "license": "MIT",
+  "keywords": ["tweakpane", "dialkit", "toolcraft", "prototype", "controls"]
+}

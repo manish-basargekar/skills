@@ -9,9 +9,15 @@ Skills and prompts I use with Claude and other agents. Browse them at **[skills.
 | [url-design](plugins/url-design/skills/url-design/SKILL.md) | Design, review and fix URLs so they're short, readable, hackable, shareable and permanent. Includes a URL and sitemap linter. |
 | [ui-foundations](plugins/ui-foundations/skills/ui-foundations/SKILL.md) | A CSS reset, a token system for type, spacing and radii, and the interface rules from Vercel's and Rauno Freiberg's guidelines, merged. |
 
+| [tuning-panels](plugins/tuning-panels/skills/tuning-panels/SKILL.md) | Add a live tuning panel (sliders, colours, springs, presets) to a prototype, sketch or app, with Tweakpane, DialKit or Toolcraft. |
 | [proto](https://github.com/manish-basargekar/proto) | HTML prototypes with Claude and Codex: asks until the brief is clear, follows your brand, keeps every version. Lives in its own repo; listed in this marketplace. |
 
-Also listed on the site: [Emil Kowalski's skills](https://aiforui.dev/skills) (`npx skills add emilkowalski/skills`).
+Also listed on the site, from other people:
+[Emil Kowalski's skills](https://aiforui.dev/skills) (`emilkowalski/skills`),
+[Luis Bizarro's creative-development](https://github.com/bizarro/skills) (`bizarro/skills`),
+[GSAP's](https://github.com/greensock/gsap-skills) (`greensock/gsap-skills`),
+[Remotion's](https://github.com/remotion-dev/skills) (`remotion-dev/skills`) and
+[Vercel's](https://github.com/vercel-labs/agent-skills) (`vercel-labs/agent-skills`).
 
 ### Install
 
@@ -23,7 +29,7 @@ npx skills add manish-basargekar/skills
 
 Or download a skill's zip from [skills.mnsh.me](https://skills.mnsh.me) and unzip it into your agent's skills folder.
 
-Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`, `ui-foundations@mnsh` or `proto@mnsh`.
+Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`, `ui-foundations@mnsh`, `tuning-panels@mnsh` or `proto@mnsh`.
 
 ## Prompts
 
@@ -43,5 +49,7 @@ site/                               skills.mnsh.me: data.mjs lists everything, b
 ```
 
 Add a skill or prompt: write it, add an entry in `site/data.mjs` (and `marketplace.json` for a skill), then `npm run deploy`.
+
+After adding an entry to `site/data.mjs`, run `npm run og` (share images, needs Chrome) and then `npm run deploy`.
 
 MIT licensed. Xanh Mono, DM Mono and DM Sans are under the SIL Open Font License (`site/fonts/OFL-*.txt`); icons are [Lucide](https://lucide.dev) (ISC, `site/icons/LICENSE.txt`).

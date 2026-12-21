@@ -1,7 +1,7 @@
 // Builds skills.mnsh.me into dist/. No dependencies: node site/build.mjs
 // Layout: an editor-like reader. Left, a file tree (skills/, prompts/); right, the file.
 // Every file and folder has its own URL: /, /prompts, /<skill>, /prompts/<prompt>.
-import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
+import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, existsSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,8 +87,15 @@ function tree(active) {
   </nav>`;
 }
 
+// Share image per page, made by scripts/og.mjs (npm run og).
+const ogName = (path) =>
+  path === "/" || path === "/404" ? "index" : path.startsWith("/prompts/") ? `prompt-${path.slice(9)}` : path.slice(1);
+
 function page({ path, title, description, active, main, status }) {
   const canonical = site.url + path;
+  const ogFile = `og/${ogName(path)}.png`;
+  if (!existsSync(join(root, "site", ogFile))) throw new Error(`Missing site/${ogFile}: run npm run og`);
+  const ogImage = `${site.url}/${ogFile}`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -96,12 +103,25 @@ function page({ path, title, description, active, main, status }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${canonical}">
+${path === "/404" ? "" : `<link rel="canonical" href="${canonical}">`}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1b1b1b">
+<meta property="og:site_name" content="skills.mnsh.me">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="${ogImage}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${ogImage}">
+<meta name="author" content="${site.author.name}">${path === "/404" ? '\n<meta name="robots" content="noindex">' : ""}
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/og/apple-touch-icon.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/xanh-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -255,6 +275,10 @@ write(
 const paths = ["/", "/prompts", ...S.map((e) => e.href), ...P.map((e) => e.href)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
+for (const f of readdirSync(join(root, "site/og")).map((n) => `og/${n}`)) {
+  mkdirSync(join(out, "og"), { recursive: true });
+  copyFileSync(join(root, "site", f), join(out, f));
+}
 for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/xanh-mono.woff2", "fonts/xanh-mono-italic.woff2", "fonts/dm-mono-400.woff2", "fonts/dm-mono-500.woff2", "fonts/dm-sans.woff2", "fonts/dm-sans-italic.woff2", "fonts/OFL-xanh-mono.txt", "fonts/OFL-dm-mono.txt", "fonts/OFL-dm-sans.txt", "icons/LICENSE.txt"]) {
   mkdirSync(dirname(join(out, f)), { recursive: true });
   copyFileSync(join(root, "site", f), join(out, f));

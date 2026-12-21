@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node site/build.mjs && python3 plugins/url-design/skills/url-design/scripts/lint_urls.py dist/sitemap.xml",
     "dev": "npm run build && npx wrangler dev --port 5321",
-    "deploy": "npm run build && npx wrangler deploy --profile personal"
+    "deploy": "npm run build && npx wrangler deploy --profile personal",
+    "og": "node scripts/og.mjs"
   }
 }
