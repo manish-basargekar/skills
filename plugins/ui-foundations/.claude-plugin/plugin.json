@@ -1,0 +1,10 @@
+{
+  "name": "ui-foundations",
+  "version": "1.0.0",
+  "description": "A CSS reset, a token system (type scale, 4px spacing, line heights, radii, font roles) and the merged interface rules from Vercel's and Rauno Freiberg's Web Interface Guidelines.",
+  "author": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
+  "homepage": "https://skills.mnsh.me/ui-foundations",
+  "repository": "https://github.com/manish-basargekar/skills",
+  "license": "MIT",
+  "keywords": ["css", "design-tokens", "typography", "spacing", "ui", "web-interface-guidelines"]
+}

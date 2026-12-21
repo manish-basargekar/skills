@@ -2,7 +2,10 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mnsh",
   "description": "Skills Manish uses and likes. skills.mnsh.me",
-  "owner": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
+  "owner": {
+    "name": "Manish Basargekar",
+    "url": "https://mnsh.me"
+  },
   "plugins": [
     {
       "name": "url-design",
@@ -10,6 +13,13 @@
       "source": "./plugins/url-design",
       "category": "design",
       "homepage": "https://skills.mnsh.me/url-design"
+    },
+    {
+      "name": "ui-foundations",
+      "description": "A CSS reset, a token system and the merged interface rules from Vercel's and Rauno Freiberg's Web Interface Guidelines.",
+      "source": "./plugins/ui-foundations",
+      "category": "design",
+      "homepage": "https://skills.mnsh.me/ui-foundations"
     }
   ]
 }

@@ -1,0 +1,24 @@
+/* Reset. Based on github.com/manish-basargekar/css-reset, adapted for the
+   Vercel and Rauno interface guidelines (see SKILL.md, section 1, for each change). */
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+/* 1rem = 10px if wanted: html{font-size:62.5%} */
+
+img,picture,video,canvas,svg{display:block;max-width:100%}
+input,button,textarea,select{font:inherit}
+p,h1,h2,h3,h4,h5,h6{overflow-wrap:break-word}
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+
+/* Linked headings and footnotes don't land flush against the top edge. */
+[id]{scroll-margin-top:24px}
+
+/* One focus ring for everything; never remove it without replacing it. */
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+
+/* React and Next roots get their own stacking context. */
+#root,#__next{isolation:isolate}
