@@ -5,7 +5,7 @@ import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync } from "no
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { site, bonus, skills, prompts } from "./data.mjs";
+import { site, skills, prompts } from "./data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist");
@@ -25,26 +25,43 @@ const shortDate = (iso) =>
 const countLines = (t) => t.replace(/\n$/, "").split("\n").length;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
+// Lucide icons (ISC, site/icons/LICENSE.txt), inlined so they inherit currentColor.
+const icon = (name, size = 16) =>
+  readFileSync(join(root, "site/icons", `${name}.svg`), "utf8")
+    .replace(/<!--.*?-->\s*/s, "")
+    .replace(/class="[^"]*"/, 'class="i" aria-hidden="true"')
+    .replace(/width="24"/, `width="${size}"`)
+    .replace(/height="24"/, `height="${size}"`)
+    .replace(/\s*\n\s*/g, " ")
+    .trim();
+
 // ---------- normalise entries ----------
-const S = skills.map((s) => {
+const S = await Promise.all(skills.map(async (s) => {
   const mine = Boolean(s.dir);
-  const text = mine ? readFileSync(join(root, s.dir, "SKILL.md"), "utf8") : s.text;
+  const text = mine
+    ? readFileSync(join(root, s.dir, "SKILL.md"), "utf8")
+    : s.textUrl
+      ? await fetch(s.textUrl).then((r) => { if (!r.ok) throw new Error(`${s.textUrl}: ${r.status}`); return r.text(); })
+      : s.text;
+  const isSkillFile = mine || s.textUrl;
   return {
     ...s,
     kind: "skill",
     mine,
     title: s.name || s.slug,
+    glyph: isSkillFile ? "file-text" : "package",
     href: `/${s.slug}`,
-    raw: mine ? `/${s.slug}/SKILL.md` : `/${s.slug}/README.md`,
-    file: mine ? `skills/${s.slug}/SKILL.md` : `skills/${s.slug}/README.md`,
+    raw: `/${s.slug}/${isSkillFile ? "SKILL.md" : "README.md"}`,
+    file: `skills/${s.slug}/${isSkillFile ? "SKILL.md" : "README.md"}`,
     install: mine ? `npx skills add ${site.repoSlug} --skill ${s.slug}` : `npx skills add ${s.repo}`,
     text,
   };
-});
+}));
 const P = prompts.map((p) => ({
   ...p,
   kind: "prompt",
   title: p.name,
+  glyph: "message-square-text",
   href: `/prompts/${p.slug}`,
   raw: `/prompts/${p.slug}.md`,
   file: `prompts/${p.slug}.md`,
@@ -52,18 +69,20 @@ const P = prompts.map((p) => ({
 }));
 
 // ---------- pieces ----------
-const COPY_ICON = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor"/><path d="M3.5 10.5h-.5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v.5" fill="none" stroke="currentColor"/></svg>`;
+const COPY_ICON = icon("copy", 15);
 const cmd = (text) =>
   `<div class="cmd"><code><span class="sign">$</span> ${esc(text)}</code><button type="button" class="copy icon" data-copy="${esc(text)}" aria-label="Copy command">${COPY_ICON}</button></div>`;
 const cur = (on) => (on ? ' aria-current="page"' : "");
 
 function tree(active) {
   const file = (e) =>
-    `<a class="file" href="${e.href}"${cur(active === e.href)}><span class="nm">${esc(e.kind === "prompt" ? e.slug + ".md" : e.slug)}</span><span class="d">${shortDate(e.added)}</span></a>`;
+    `<a class="file" href="${e.href}"${cur(active === e.href)}>${icon(e.glyph)}<span class="nm">${esc(e.title)}</span></a>`;
+  const folder = (href, label, n) =>
+    `<a class="folder" href="${href}"${cur(active === href)}>${icon("chevron-down", 14)}${icon("folder-open")}<span class="nm">${label}</span><span class="cnt">${n}</span></a>`;
   return `<nav class="side" aria-label="Files">
-    <a class="folder" href="/"${cur(active === "/")}><span class="car" aria-hidden="true">▾</span>skills/<span class="cnt">${S.length}</span></a>
+    ${folder("/", "Skills", S.length)}
     ${S.map(file).join("")}
-    <a class="folder" href="/prompts"${cur(active === "/prompts")}><span class="car" aria-hidden="true">▾</span>prompts/<span class="cnt">${P.length}</span></a>
+    ${folder("/prompts", "Prompts", P.length)}
     ${P.map(file).join("")}
   </nav>`;
 }
@@ -90,15 +109,9 @@ function page({ path, title, description, active, main, status }) {
 </head>
 <body>
 <div class="app">
-<aside class="bonus" id="bonus" aria-label="Bonus">
-  <span class="tag">Bonus</span>
-  <p class="msg"><a href="${bonus.url}"><b>${bonus.name}</b></a>, my prototyping skill. ${esc(bonus.line)}</p>
-  <button type="button" class="copy text" data-copy="${esc(bonus.install)}">copy install</button>
-  <button type="button" class="hide" data-hide="bonus" aria-label="Hide bonus">×</button>
-</aside>
 <header class="bar">
   <p class="where"><span class="dim">~/</span><a href="${site.author.url}">manish</a><span class="dim">/</span><a href="/"><b>skills</b></a></p>
-  <div class="bar-r"><code>npx skills add ${site.repoSlug}</code><button type="button" class="copy text" data-copy="npx skills add ${site.repoSlug}">copy</button><a href="${site.repo}">GitHub</a></div>
+  <div class="bar-r"><code>npx skills add ${site.repoSlug}</code><button type="button" class="copy icon" data-copy="npx skills add ${site.repoSlug}" aria-label="Copy command">${COPY_ICON}</button><a class="out" href="${site.repo}">GitHub${icon("external-link", 13)}</a></div>
 </header>
 <div class="panes">
   ${tree(active)}
@@ -113,15 +126,16 @@ function page({ path, title, description, active, main, status }) {
 
 // A file, shown with line numbers.
 function fileView(e) {
+  const link = (href, label, ic, extra = "") => `<a class="tool" href="${href}"${extra}>${icon(ic, 15)}${label}</a>`;
   const tools = [
     cmd(e.install),
-    `<button type="button" class="copy text" data-copy-url="${e.raw}">${e.kind === "prompt" ? "copy prompt" : "copy text"}</button>`,
-    `<a href="${e.raw}">raw</a>`,
-    e.kind === "skill" && e.mine ? `<a href="/${e.slug}.zip" download>zip</a>` : "",
-    e.kind === "skill" && e.mine ? `<a href="${site.repo}/tree/main/${e.dir}">GitHub</a>` : "",
-    e.url ? `<a href="${e.url}">${esc(new URL(e.url).host)}</a>` : "",
-    e.repo ? `<a href="https://github.com/${e.repo}">GitHub</a>` : "",
-  ].filter(Boolean);
+    `<button type="button" class="copy tool" data-copy-url="${e.raw}" data-label="${e.kind === "prompt" ? "Copy prompt" : "Copy text"}">${icon("copy", 15)}<span>${e.kind === "prompt" ? "Copy prompt" : "Copy text"}</span></button>`,
+    link(e.raw, "Raw", "file-code"),
+    e.mine ? link(`/${e.slug}.zip`, "Zip", "download", " download") : "",
+    e.mine ? link(`${site.repo}/tree/main/${e.dir}`, "GitHub", "external-link") : "",
+    e.url ? link(e.url, esc(new URL(e.url).host), "external-link") : "",
+    e.repo ? link(`https://github.com/${e.repo}`, "GitHub", "external-link") : "",
+].filter(Boolean);
   if (e.kind === "prompt") tools.shift(); // prompts have nothing to install
   return `<div class="head">
     <p class="path">${esc(e.file)}</p>
@@ -144,7 +158,7 @@ function folderView({ path, title, lead, entries, install }) {
     <div class="lhead" aria-hidden="true"><span>Name</span><span>What it does</span><span class="r">Added</span></div>
     ${entries
       .map(
-        (e) => `<a class="entry" href="${e.href}"><span class="nm">${esc(e.kind === "prompt" ? e.slug + ".md" : e.slug)}</span><span class="what">${esc(e.summary)}</span><span class="r d">${longDate(e.added)}</span></a>`
+        (e) => `<a class="entry" href="${e.href}"><span class="nm">${icon(e.glyph)}${esc(e.title)}</span><span class="what">${esc(e.summary)}</span><span class="r d">${longDate(e.added)}</span></a>`
       )
       .join("")}
   </div>`;
@@ -239,7 +253,7 @@ write(
 const paths = ["/", "/prompts", ...S.map((e) => e.href), ...P.map((e) => e.href)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/plex-mono-400.woff2", "fonts/plex-mono-500.woff2", "fonts/plex-mono-600.woff2", "fonts/OFL.txt"]) {
+for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/plex-mono-400.woff2", "fonts/plex-mono-500.woff2", "fonts/plex-mono-600.woff2", "fonts/OFL.txt", "icons/LICENSE.txt"]) {
   mkdirSync(dirname(join(out, f)), { recursive: true });
   copyFileSync(join(root, "site", f), join(out, f));
 }

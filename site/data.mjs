@@ -8,31 +8,36 @@ export const site = {
   author: { name: "Manish", url: "https://mnsh.me" },
 };
 
-// The bonus banner at the top of every page: my other skill.
-export const bonus = {
-  name: "proto",
-  url: "https://proto.mnsh.me",
-  line: "Describe a prototype to Claude or Codex. It asks what it needs, builds it on your brand and keeps every version.",
-  install: "npx skills add manish-basargekar/proto -g -y",
-};
-
-// Skills. `dir` = a skill of mine in this repo. `repo` = someone else's, linked out.
+// Skills. `dir` = a skill in this repo. `repo` = one that lives in another repo (`textUrl` fetches
+// its SKILL.md at build time, `text` is written here). `name` is what the tree and lists show.
 export const skills = [
   {
     slug: "url-design",
+    name: "URL design",
     dir: "plugins/url-design/skills/url-design",
     added: "2026-12-21",
     summary: "Makes your agent design URLs that are short, readable, hackable, shareable and permanent, and lint the ones you already have.",
   },
   {
     slug: "ui-foundations",
+    name: "UI foundations",
     dir: "plugins/ui-foundations/skills/ui-foundations",
     added: "2026-12-21",
     summary: "My CSS reset, a token system for type, spacing and radii, and the interface rules from Vercel's and Rauno Freiberg's guidelines, merged.",
   },
   {
+    slug: "proto",
+    name: "proto",
+    repo: "manish-basargekar/proto",
+    url: "https://proto.mnsh.me",
+    textUrl: "https://raw.githubusercontent.com/manish-basargekar/proto/main/skills/proto/SKILL.md",
+    mineElsewhere: true,
+    added: "2026-12-21",
+    summary: "Describe a prototype to Claude or Codex. It asks what it needs, builds it on your brand, keeps every version and gives you a zip to share.",
+  },
+  {
     slug: "emil-kowalski",
-    name: "Emil Kowalski's skills",
+    name: "Emil's UI skills",
     repo: "emilkowalski/skills",
     url: "https://aiforui.dev/skills",
     added: "2026-12-21",

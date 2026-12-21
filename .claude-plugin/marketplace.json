@@ -20,6 +20,16 @@
       "source": "./plugins/ui-foundations",
       "category": "design",
       "homepage": "https://skills.mnsh.me/ui-foundations"
+    },
+    {
+      "name": "proto",
+      "description": "HTML prototypes with Claude and Codex: asks until the brief is clear, follows your brand, saves every version, exports a zip.",
+      "source": {
+        "source": "github",
+        "repo": "manish-basargekar/proto"
+      },
+      "category": "design",
+      "homepage": "https://proto.mnsh.me"
     }
   ]
 }

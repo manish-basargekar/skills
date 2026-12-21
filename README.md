@@ -9,7 +9,9 @@ Skills and prompts I use with Claude and other agents. Browse them at **[skills.
 | [url-design](plugins/url-design/skills/url-design/SKILL.md) | Design, review and fix URLs so they're short, readable, hackable, shareable and permanent. Includes a URL and sitemap linter. |
 | [ui-foundations](plugins/ui-foundations/skills/ui-foundations/SKILL.md) | A CSS reset, a token system for type, spacing and radii, and the interface rules from Vercel's and Rauno Freiberg's guidelines, merged. |
 
-Also listed on the site, not in this repo: [Emil Kowalski's skills](https://aiforui.dev/skills) (`npx skills add emilkowalski/skills`).
+| [proto](https://github.com/manish-basargekar/proto) | HTML prototypes with Claude and Codex: asks until the brief is clear, follows your brand, keeps every version. Lives in its own repo; listed in this marketplace. |
+
+Also listed on the site: [Emil Kowalski's skills](https://aiforui.dev/skills) (`npx skills add emilkowalski/skills`).
 
 ### Install
 
@@ -21,7 +23,7 @@ npx skills add manish-basargekar/skills
 
 Or download a skill's zip from [skills.mnsh.me](https://skills.mnsh.me) and unzip it into your agent's skills folder.
 
-Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh` or `ui-foundations@mnsh`.
+Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`, `ui-foundations@mnsh` or `proto@mnsh`.
 
 ## Prompts
 
@@ -42,4 +44,4 @@ site/                               skills.mnsh.me: data.mjs lists everything, b
 
 Add a skill or prompt: write it, add an entry in `site/data.mjs` (and `marketplace.json` for a skill), then `npm run deploy`.
 
-MIT licensed. IBM Plex Mono is under the SIL Open Font License (`site/fonts/OFL.txt`).
+MIT licensed. IBM Plex Mono is under the SIL Open Font License (`site/fonts/OFL.txt`); icons are [Lucide](https://lucide.dev) (ISC, `site/icons/LICENSE.txt`).
