@@ -35,6 +35,9 @@ const icon = (name, size = 16) =>
     .replace(/\s*\n\s*/g, " ")
     .trim();
 
+// Tabebuia rosea, the pink trumpet tree that turns Bengaluru's streets pink every February and March.
+const BLOSSOM = `<svg class="blossom" viewBox="-12 -12 24 24" width="14" height="14" role="img" aria-label="pink trumpet flower"><title>Tabebuia rosea, Bengaluru's pink trumpet tree</title><g fill="#f4a6c8" stroke="#e07aa8" stroke-width=".6">${[0, 72, 144, 216, 288].map((a) => `<path transform="rotate(${a})" d="M0 0C-4.6-2.2-6.2-7.4-3.6-10.2-2.2-11.6-.8-10.6 0-11.4.8-10.6 2.2-11.6 3.6-10.2 6.2-7.4 4.6-2.2 0 0Z"/>`).join("")}</g><circle r="3.2" fill="#fbe7a1"/><circle r="1.4" fill="#e9b949"/></svg>`;
+
 // ---------- normalise entries ----------
 const S = await Promise.all(skills.map(async (s) => {
   const mine = Boolean(s.dir);
@@ -139,7 +142,7 @@ ${path === "/404" ? "" : `<link rel="canonical" href="${canonical}">`}
   ${tree(active)}
   <main class="main">${main}</main>
 </div>
-<footer class="status"><span>Made in Bengaluru by <a href="${site.author.url}">Manish</a> · utf-8 · works in any agent</span><span>${status}</span></footer>
+<footer class="status"><span>Made in Bengaluru${BLOSSOM} by <a href="${site.author.url}">Manish</a> · utf-8 · works in any agent</span><span>${status}</span></footer>
 </div>
 </body>
 </html>

@@ -22,6 +22,13 @@
       "homepage": "https://skills.mnsh.me/ui-foundations"
     },
     {
+      "name": "launch-check",
+      "description": "Check a website before or right after launch: share cards, titles, robots and 404s, placeholder leftovers, mobile, and exposed files or keys. Includes a crawler.",
+      "source": "./plugins/launch-check",
+      "category": "development",
+      "homepage": "https://skills.mnsh.me/launch-check"
+    },
+    {
       "name": "tuning-panels",
       "description": "Add a live tuning panel (sliders, colours, springs, easing, presets) to a prototype, sketch or app, with Tweakpane, DialKit or Toolcraft.",
       "source": "./plugins/tuning-panels",

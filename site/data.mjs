@@ -26,6 +26,13 @@ export const skills = [
     summary: "My CSS reset, a token system for type, spacing and radii, and the interface rules from Vercel's and Rauno Freiberg's guidelines, merged.",
   },
   {
+    slug: "launch-check",
+    name: "Launch check",
+    dir: "plugins/launch-check/skills/launch-check",
+    added: "2026-12-21",
+    summary: "Checks a site before people see it: share cards, titles, 404s, placeholder leftovers, mobile, exposed keys. Ranks fixes by what people notice first.",
+  },
+  {
     slug: "tuning-panels",
     name: "Tuning panels",
     dir: "plugins/tuning-panels/skills/tuning-panels",

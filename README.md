@@ -9,6 +9,7 @@ Skills and prompts I use with Claude and other agents. Browse them at **[skills.
 | [url-design](plugins/url-design/skills/url-design/SKILL.md) | Design, review and fix URLs so they're short, readable, hackable, shareable and permanent. Includes a URL and sitemap linter. |
 | [ui-foundations](plugins/ui-foundations/skills/ui-foundations/SKILL.md) | A CSS reset, a token system for type, spacing and radii, and the interface rules from Vercel's and Rauno Freiberg's guidelines, merged. |
 
+| [launch-check](plugins/launch-check/skills/launch-check/SKILL.md) | Check a site before or right after launch: share cards, titles, 404s, placeholder leftovers, mobile and exposed keys. Includes a crawler that needs nothing installed. |
 | [tuning-panels](plugins/tuning-panels/skills/tuning-panels/SKILL.md) | Add a live tuning panel (sliders, colours, springs, presets) to a prototype, sketch or app, with Tweakpane, DialKit or Toolcraft. |
 | [proto](https://github.com/manish-basargekar/proto) | HTML prototypes with Claude and Codex: asks until the brief is clear, follows your brand, keeps every version. Lives in its own repo; listed in this marketplace. |
 
@@ -29,7 +30,7 @@ npx skills add manish-basargekar/skills
 
 Or download a skill's zip from [skills.mnsh.me](https://skills.mnsh.me) and unzip it into your agent's skills folder.
 
-Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`, `ui-foundations@mnsh`, `tuning-panels@mnsh` or `proto@mnsh`.
+Claude Code users can also add the repo as a plugin marketplace: `/plugin marketplace add manish-basargekar/skills`, then `/plugin install url-design@mnsh`, `ui-foundations@mnsh`, `launch-check@mnsh`, `tuning-panels@mnsh` or `proto@mnsh`.
 
 ## Prompts
 

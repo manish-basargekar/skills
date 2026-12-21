@@ -1,3 +1,9 @@
 /*.md
   Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin

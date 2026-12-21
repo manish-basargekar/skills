@@ -1,0 +1,10 @@
+{
+  "name": "launch-check",
+  "version": "1.0.0",
+  "description": "Check a website before or right after launch: share cards, titles, robots and 404s, placeholder leftovers, mobile, and exposed files or keys. Includes a crawler that needs nothing installed.",
+  "author": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
+  "homepage": "https://skills.mnsh.me/launch-check",
+  "repository": "https://github.com/manish-basargekar/skills",
+  "license": "MIT",
+  "keywords": ["launch", "seo", "open-graph", "pre-deploy", "checklist", "security"]
+}
