@@ -98,6 +98,8 @@ class Page(HTMLParser):
         self._in_jsonld = False
         self._buf = []
         self.srcs = []           # every src/href for mixed content and localhost
+        self._svg = 0            # inside <svg>: its <title> is a tooltip, not the page title
+        self._code = 0           # inside <pre>/<code>: example text, not page copy
 
     def handle_starttag(self, tag, attrs):
         a = {k: (v or "") for k, v in attrs}
@@ -106,7 +108,11 @@ class Page(HTMLParser):
                 self.srcs.append(a[k])
         if tag == "html":
             self.lang = a.get("lang")
-        elif tag == "title":
+        elif tag == "svg":
+            self._svg += 1
+        elif tag in ("pre", "code", "kbd", "samp", "textarea"):
+            self._code += 1
+        elif tag == "title" and not self._svg and self.title is None:
             self._in_title = True
             self.title = ""
         elif tag == "meta":
@@ -134,7 +140,11 @@ class Page(HTMLParser):
             self.h1 += 1
 
     def handle_endtag(self, tag):
-        if tag == "title":
+        if tag == "svg":
+            self._svg = max(0, self._svg - 1)
+        elif tag in ("pre", "code", "kbd", "samp", "textarea"):
+            self._code = max(0, self._code - 1)
+        elif tag == "title":
             self._in_title = False
         elif tag in ("script", "style"):
             self._skip = max(0, self._skip - 1)
@@ -147,7 +157,7 @@ class Page(HTMLParser):
             self.title += data
         elif self._in_jsonld:
             self._buf.append(data)
-        elif not self._skip:
+        elif not self._skip and not self._code and not self._svg:
             self.text.append(data)
 
 

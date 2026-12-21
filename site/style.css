@@ -106,7 +106,8 @@ code{font-family:var(--font-mono)}
 .copy[data-done]{color:var(--accent);text-decoration:none}
 
 /* File text with line numbers */
-.code{font:var(--fs-md)/1.75 var(--font-mono);padding:var(--space-8) 0 var(--space-16);counter-reset:ln}
+.code{white-space:normal;font:var(--fs-md)/1.75 var(--font-mono);padding:var(--space-8) 0 var(--space-16);counter-reset:ln}
+.code code{font:inherit;display:block}
 .code span{display:block;position:relative;padding:0 var(--space-12) 0 calc(var(--gutter) + var(--space-6));
   max-width:calc(var(--gutter) + var(--space-6) + 90ch + var(--space-12));white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.75em}
 .code span::before{counter-increment:ln;content:counter(ln);position:absolute;left:0;width:var(--gutter);text-align:right;

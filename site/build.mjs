@@ -168,7 +168,7 @@ function fileView(e) {
     <p class="sum">${esc(e.summary)}</p>
     <div class="tools">${tools.join("")}</div>
   </div>
-  <div class="code">${e.text.replace(/\n$/, "").split("\n").map((l) => `<span>${esc(l)}</span>`).join("")}</div>`;
+  <pre class="code"><code>${e.text.replace(/\n$/, "").split("\n").map((l) => `<span>${esc(l)}</span>`).join("")}</code></pre>`;
 }
 
 // A folder, shown as a listing.
