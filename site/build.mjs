@@ -1,9 +1,9 @@
 // Builds skills.mnsh.me into dist/. No dependencies: node site/build.mjs
-import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { site, skills, elsewhere, prompts } from "./data.mjs";
+import { site, skills, prompts } from "./data.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist");
@@ -18,16 +18,27 @@ const write = (path, html) => {
 };
 const date = (iso) =>
   new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-// Inline markdown for short strings: `code` and **bold** only.
+const num = (i) => String(i + 1).padStart(2, "0");
 const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 
-const copyBlock = (text) =>
-  `<div class="cmd"><code>${esc(text)}</code><button type="button" class="copy" data-copy="${esc(text)}">copy</button></div>`;
+const AGENTS = "Claude Code · Codex · Cursor · Gemini CLI · OpenCode · Copilot · Windsurf · and most others";
+
+const ICON_COPY = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor"/><path d="M3.5 10.5h-.5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v.5" fill="none" stroke="currentColor"/></svg>`;
+
+// A terminal-ish command line with a copy icon.
+const cmd = (text, prefix = "$") =>
+  `<div class="cmd"><code>${prefix ? `<span class="dollar">${prefix}</span> ` : ""}${esc(text)}</code><button type="button" class="copy icon" data-copy="${esc(text)}" aria-label="Copy">${ICON_COPY}</button></div>`;
+
+// A whole text file you can read and copy.
+const file = (id, label, text, links = "") =>
+  `<div class="file"><div class="file-bar"><span>${label}</span><span class="file-actions">${links}<button type="button" class="copy" data-copy-from="${id}">copy</button></span></div><pre id="${id}">${esc(text)}</pre></div>`;
+
+const label = (text) => `<p class="label">${text}</p>`;
 
 function page({ path, title, description, tab, body }) {
   const canonical = site.url + path;
-  const fullTitle = title ? `${title} · skills.mnsh.me` : "Skills and prompts · skills.mnsh.me";
+  const fullTitle = title ? `${title} · skills.mnsh.me` : "Manish's skills and prompts · skills.mnsh.me";
+  const cur = (t) => (tab === t ? ' aria-current="page"' : "");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -36,79 +47,97 @@ function page({ path, title, description, tab, body }) {
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
-<meta property="og:title" content="${esc(title || "Skills and prompts")}">
+<meta property="og:title" content="${esc(title || "Manish's skills and prompts")}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
 <body>
-<header>
-  <a class="home" href="/">skills.mnsh.me</a>
-  <nav aria-label="Sections"><a href="/"${tab === "skills" ? ' aria-current="page"' : ""}>skills</a> <a href="/prompts"${tab === "prompts" ? ' aria-current="page"' : ""}>prompts</a></nav>
+<header class="bar">
+  <p class="where"><a href="${site.author.url}">mnsh</a><span class="slash">/</span><a href="/">skills</a></p>
+  <nav aria-label="Sections"><a href="/"${cur("skills")}>Skills</a><a href="/prompts"${cur("prompts")}>Prompts</a><a href="${site.repo}">GitHub</a></nav>
 </header>
 <main>
 ${body}
 </main>
-<footer>by <a href="${site.author.url}">${esc(site.author.name)}</a> · <a href="${site.repo}">source</a></footer>
+<footer class="foot">
+  <p>Made in Bengaluru by <a href="${site.author.url}">Manish</a>. Take anything, change it, make it yours.</p>
+  <p><a href="${site.repo}">source</a> · MIT</p>
+</footer>
 </body>
 </html>
 `;
 }
 
+const hero = (word, kicker, lead) => `
+<section class="hero">
+  <div>
+    <p class="wordmark" aria-hidden="true">${word}<span class="cursor">_</span></p>
+    <p class="kicker">${kicker}</p>
+  </div>
+  <p class="lead">${lead}</p>
+</section>`;
+
 // ---------- Skills index ----------
 const raw = (s) => `/${s.slug}/SKILL.md`;
-const copyInstall = (cmd) => `<button type="button" class="copy" data-copy="${esc(cmd)}" title="${esc(cmd)}">copy install</button>`;
-const expandBtn = (id) => `<button type="button" class="toggle" aria-expanded="false" aria-controls="${id}">expand</button>`;
-const expandBody = (id, label, text) =>
-  `<div class="file" id="${id}" hidden><div class="file-bar"><span>${label}</span><button type="button" class="copy" data-copy-from="${id}-text">copy</button></div><pre id="${id}-text">${esc(text)}</pre></div>`;
+const skillMd = (s) => readFileSync(join(root, s.dir, "SKILL.md"), "utf8");
+
 write(
   "index.html",
   page({
     path: "/",
     title: "",
     tab: "skills",
-    description: "Skills and prompts I use with my AI agents. Free to install and copy.",
-    body: `
-<p class="muted">Skills I give my agents. Install, copy, change.</p>
+    description: "Skills and prompts Manish hands his AI agents. Install into any agent, copy, change.",
+    body: `${hero(
+      "skills",
+      "Things I hand my agents",
+      "Skills I wrote because I kept explaining the same thing to my agents. They work in Claude Code, Codex, Cursor and most other agents. Take whatever's useful."
+    )}
+<section class="try">
+  <div>${label("Try it")}${cmd(`npx skills add ${site.repoSlug}`)}</div>
+  <div>${label("Works with")}<p class="agents">${AGENTS}</p></div>
+</section>
 
-${skills
-  .map(
-    (s) => `<section class="item">
-<h2><a href="/${s.slug}">${esc(s.name)}</a></h2>
-<p>${esc(s.summary)}</p>
-<p class="muted">${copyInstall(`npx skills add ${site.repoSlug} --skill ${s.slug}`)} · ${expandBtn(`x-${s.slug}`)} · <a href="${raw(s)}">SKILL.md</a> · <a href="/${s.slug}.zip">zip</a></p>
-${expandBody(`x-${s.slug}`, "SKILL.md", readFileSync(join(root, s.dir, "SKILL.md"), "utf8"))}
-</section>`
-  )
-  .join("\n")}
-
-<h3>From others</h3>
-${elsewhere
-  .map(
-    (e) => `<section class="item">
-<h2><a href="${e.url}">${esc(e.name)}</a> <span class="muted">by ${esc(e.by)}</span></h2>
-<p>${esc(e.summary)}</p>
-<p class="muted">${copyInstall(e.install)} · <a href="${e.url}">site</a></p>
-</section>`
-  )
-  .join("\n")}
-`,
+<section aria-labelledby="list">
+  <h2 id="list" class="label">Skills (${skills.length})</h2>
+  <div class="table">
+    <div class="thead" aria-hidden="true"><span>#</span><span>Skill</span><span class="r">Added</span><span></span></div>
+    ${skills
+      .map(
+        (s, i) => `<div class="row">
+      <button type="button" class="row-head toggle" aria-expanded="false" aria-controls="x-${s.slug}">
+        <span class="n">${num(i)}</span>
+        <span class="name"><strong>${esc(s.slug)}</strong> <span class="desc">${esc(s.summary)}</span></span>
+        <span class="r date"><time datetime="${s.added}">${date(s.added)}</time></span>
+        <span class="plus" aria-hidden="true">+</span>
+      </button>
+      <div class="panel" id="x-${s.slug}" hidden>
+        ${cmd(`npx skills add ${site.repoSlug} --skill ${s.slug}`)}
+        <p class="links"><a href="/${s.slug}">page</a> · <a href="${raw(s)}">SKILL.md</a> · <a href="/${s.slug}.zip">zip</a> · <a href="${site.repo}/tree/main/${s.dir}">GitHub</a></p>
+        ${file(`f-${s.slug}`, "SKILL.md", skillMd(s))}
+      </div>
+    </div>`
+      )
+      .join("\n")}
+  </div>
+</section>`,
   })
 );
 
-// ---------- Skill pages: the SKILL.md itself, plus raw file and zip ----------
+// ---------- Skill pages ----------
 for (const s of skills) {
   const zipName = `${s.slug}.zip`;
   execFileSync("zip", ["-qr", join(out, zipName), s.slug, "-x", "*.DS_Store", "*__pycache__*"], {
     cwd: join(root, s.dir, ".."),
   });
-  const md = readFileSync(join(root, s.dir, "SKILL.md"), "utf8");
+  const md = skillMd(s);
   write(`${s.slug}/SKILL.md`, md);
   write(
     `${s.slug}.html`,
@@ -118,22 +147,25 @@ for (const s of skills) {
       tab: "skills",
       description: s.summary,
       body: `
-<h1>${esc(s.name)}</h1>
-<p>${esc(s.summary)}</p>
+<section class="title">
+  <p class="label"><a href="/">Skills</a> / ${num(skills.indexOf(s))}</p>
+  <h1>${esc(s.slug)}</h1>
+  <p class="lead">${esc(s.summary)}</p>
+  <p class="meta">Added <time datetime="${s.added}">${date(s.added)}</time></p>
+</section>
 
-<h3>Install</h3>
-${copyBlock(`npx skills add ${site.repoSlug} --skill ${s.slug}`)}
-<p class="muted">Works with Claude Code, Codex, Cursor, Gemini CLI, OpenCode and most other agents. Or download <a href="/${zipName}" download>${zipName}</a> and unzip it into your agent's skills folder.</p>
+<section class="try">
+  <div>${label("Install")}${cmd(`npx skills add ${site.repoSlug} --skill ${s.slug}`)}
+    <p class="note">Or unzip <a href="/${zipName}" download>${zipName}</a> into your agent's skills folder.</p></div>
+  <div>${label("Works with")}<p class="agents">${AGENTS}</p></div>
+</section>
 
-<h3>Try</h3>
-${s.tryPrompts.map((p) => copyBlock(p)).join("")}
+${label("Then ask it")}
+<div class="asks">${s.tryPrompts.map((p) => cmd(p, "›")).join("")}</div>
 
-<div class="file">
-<div class="file-bar"><span>SKILL.md</span><span><a href="${raw(s)}">raw</a> · <a href="${site.repo}/tree/main/${s.dir}">all files</a> · <button type="button" class="copy" data-copy-from="file-${s.slug}">copy</button></span></div>
-<pre id="file-${s.slug}">${esc(md)}</pre>
-</div>
+${file(`f-${s.slug}`, "SKILL.md", md, `<a href="${raw(s)}">raw</a><a href="${site.repo}/tree/main/${s.dir}">all files</a>`)}
 
-<h3>Sources</h3>
+${label("Sources")}
 <ol class="sources">${s.sources.map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join("")}</ol>`,
     })
   );
@@ -148,20 +180,34 @@ write(
     path: "/prompts",
     title: "Prompts",
     tab: "prompts",
-    description: "Prompts I reuse with my AI agents. Copy them as they are or make them yours.",
-    body: `
-<p class="muted">Longer prompts I reuse. Copy as is, or make them yours.</p>
-
-${prompts
-  .map(
-    (p) => `<section class="item">
-<h2><a href="/prompts/${p.slug}">${esc(p.name)}</a> <span class="muted">for ${esc(p.for)}</span></h2>
-<p>${esc(p.summary)}</p>
-<p class="muted"><button type="button" class="copy" data-copy-url="/prompts/${p.slug}.md">copy prompt</button> · ${expandBtn(`x-${p.slug}`)} · <a href="/prompts/${p.slug}.md">raw</a></p>
-${expandBody(`x-${p.slug}`, "prompt", promptText(p))}
-</section>`
-  )
-  .join("\n")}`,
+    description: "Longer prompts Manish reuses with his AI agents. Copy as they are or make them yours.",
+    body: `${hero(
+      "prompts",
+      "Things I keep pasting",
+      "Longer prompts I reuse instead of retyping. Copy one as it is, or change the bits that are about me."
+    )}
+<section aria-labelledby="list">
+  <h2 id="list" class="label">Prompts (${prompts.length})</h2>
+  <div class="table">
+    <div class="thead" aria-hidden="true"><span>#</span><span>Prompt</span><span class="r">Added</span><span></span></div>
+    ${prompts
+      .map(
+        (p, i) => `<div class="row">
+      <button type="button" class="row-head toggle" aria-expanded="false" aria-controls="x-${p.slug}">
+        <span class="n">${num(i)}</span>
+        <span class="name"><strong>${esc(p.name)}</strong> <span class="desc">${esc(p.summary)}</span></span>
+        <span class="r date"><time datetime="${p.added}">${date(p.added)}</time></span>
+        <span class="plus" aria-hidden="true">+</span>
+      </button>
+      <div class="panel" id="x-${p.slug}" hidden>
+        <p class="links">For ${esc(p.for)} · <a href="/prompts/${p.slug}">page</a> · <a href="/prompts/${p.slug}.md">raw</a></p>
+        ${file(`f-${p.slug}`, "prompt", promptText(p))}
+      </div>
+    </div>`
+      )
+      .join("\n")}
+  </div>
+</section>`,
   })
 );
 
@@ -176,14 +222,14 @@ for (const p of prompts) {
       tab: "prompts",
       description: p.summary,
       body: `
-<h1>${esc(p.name)}</h1>
-<p>${esc(p.summary)}</p>
+<section class="title">
+  <p class="label"><a href="/prompts">Prompts</a> / ${num(prompts.indexOf(p))}</p>
+  <h1>${esc(p.name)}</h1>
+  <p class="lead">${esc(p.summary)}</p>
+  <p class="meta">For ${esc(p.for)} · added <time datetime="${p.added}">${date(p.added)}</time></p>
+</section>
 <ul class="notes">${p.notes.map((n) => `<li>${inline(n)}</li>`).join("")}</ul>
-
-<div class="file">
-<div class="file-bar"><span>prompt</span><span><a href="/prompts/${p.slug}.md">raw</a> · <button type="button" class="copy" data-copy-from="prompt-${p.slug}">copy</button></span></div>
-<pre id="prompt-${p.slug}">${esc(text)}</pre>
-</div>`,
+${file(`f-${p.slug}`, "prompt", text, `<a href="/prompts/${p.slug}.md">raw</a>`)}`,
     })
   );
 }
@@ -196,14 +242,15 @@ write(
     title: "Not found",
     tab: "",
     description: "Nothing here.",
-    body: `<h1>Nothing here</h1><p>Try <a href="/">skills</a> or <a href="/prompts">prompts</a>.</p>`,
+    body: `${hero("404", "Nothing at this address", `Try the <a href="/">skills</a> or the <a href="/prompts">prompts</a>.`)}`,
   })
 );
 const paths = ["/", "/prompts", ...skills.map((s) => `/${s.slug}`), ...prompts.map((p) => `/prompts/${p.slug}`)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-mkdirSync(join(out, "fonts"), { recursive: true });
-for (const f of ["style.css", "app.js", "favicon.svg", "fonts/plex-mono-400.woff2", "fonts/plex-mono-500.woff2", "fonts/OFL.txt", "_headers"])
+for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/plex-mono-400.woff2", "fonts/plex-mono-500.woff2", "fonts/plex-mono-600.woff2", "fonts/OFL.txt"]) {
+  mkdirSync(dirname(join(out, f)), { recursive: true });
   copyFileSync(join(root, "site", f), join(out, f));
+}
 
 console.log(`Built ${paths.length} pages into dist/`);

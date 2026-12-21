@@ -50,18 +50,6 @@ export const skills = [
   },
 ];
 
-// Other people's skills I use and recommend.
-export const elsewhere = [
-  {
-    name: "AI Skills for UI",
-    by: "Emil Kowalski",
-    url: "https://aiforui.dev/skills",
-    summary:
-      "Free skills that teach agents interface craft: animation, gestures, mobile polish, performance, and reviewing what you built.",
-    install: "npx skills@latest add emilkowalski/skills",
-  },
-];
-
 // Prompts. `file` is the prompt text, served raw at /prompts/<slug>.md too.
 export const prompts = [
   {
