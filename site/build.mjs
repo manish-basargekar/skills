@@ -63,6 +63,10 @@ ${body}
 
 // ---------- Skills index ----------
 const raw = (s) => `/${s.slug}/SKILL.md`;
+const copyInstall = (cmd) => `<button type="button" class="copy" data-copy="${esc(cmd)}" title="${esc(cmd)}">copy install</button>`;
+const expandBtn = (id) => `<button type="button" class="toggle" aria-expanded="false" aria-controls="${id}">expand</button>`;
+const expandBody = (id, label, text) =>
+  `<div class="file" id="${id}" hidden><div class="file-bar"><span>${label}</span><button type="button" class="copy" data-copy-from="${id}-text">copy</button></div><pre id="${id}-text">${esc(text)}</pre></div>`;
 write(
   "index.html",
   page({
@@ -71,15 +75,15 @@ write(
     tab: "skills",
     description: "Skills and prompts I use with Claude and other agents. Free to install and copy.",
     body: `
-<p class="muted">Skills I give my agents. Install them, copy them, change them.</p>
+<p class="muted">Skills I give my agents. Install, copy, change.</p>
 
 ${skills
   .map(
     (s) => `<section class="item">
 <h2><a href="/${s.slug}">${esc(s.name)}</a></h2>
 <p>${esc(s.summary)}</p>
-${copyBlock(`/plugin marketplace add ${site.repoSlug}`)}${copyBlock(`/plugin install ${s.plugin}@${site.marketplace}`)}
-<p class="muted"><a href="/${s.slug}">read</a> · <a href="${raw(s)}">SKILL.md</a> · <a href="/${s.slug}.zip">zip</a></p>
+<p class="muted">${copyInstall(`npx skills add ${site.repoSlug} --skill ${s.slug}`)} · ${expandBtn(`x-${s.slug}`)} · <a href="${raw(s)}">SKILL.md</a> · <a href="/${s.slug}.zip">zip</a></p>
+${expandBody(`x-${s.slug}`, "SKILL.md", readFileSync(join(root, s.dir, "SKILL.md"), "utf8"))}
 </section>`
   )
   .join("\n")}
@@ -90,13 +94,14 @@ ${elsewhere
     (e) => `<section class="item">
 <h2><a href="${e.url}">${esc(e.name)}</a> <span class="muted">by ${esc(e.by)}</span></h2>
 <p>${esc(e.summary)}</p>
-${copyBlock(e.install)}
+<p class="muted">${copyInstall(e.install)} · <a href="${e.url}">site</a></p>
 </section>`
   )
   .join("\n")}
 
-<h3>Everything of mine at once</h3>
-${copyBlock(`npx skills add ${site.repoSlug}`)}`,
+<h3>Install all of mine</h3>
+${copyBlock(`npx skills add ${site.repoSlug}`)}${copyBlock(`/plugin marketplace add ${site.repoSlug}`)}
+<p class="muted">The second is for Claude Code; then <code>/plugin install &lt;name&gt;@${site.marketplace}</code>.</p>`,
   })
 );
 
@@ -159,7 +164,8 @@ ${prompts
     (p) => `<section class="item">
 <h2><a href="/prompts/${p.slug}">${esc(p.name)}</a> <span class="muted">for ${esc(p.for)}</span></h2>
 <p>${esc(p.summary)}</p>
-<p class="muted"><button type="button" class="copy" data-copy-url="/prompts/${p.slug}.md">copy prompt</button> · <a href="/prompts/${p.slug}">read</a> · <a href="/prompts/${p.slug}.md">raw</a></p>
+<p class="muted"><button type="button" class="copy" data-copy-url="/prompts/${p.slug}.md">copy prompt</button> · ${expandBtn(`x-${p.slug}`)} · <a href="/prompts/${p.slug}.md">raw</a></p>
+${expandBody(`x-${p.slug}`, "prompt", promptText(p))}
 </section>`
   )
   .join("\n")}`,

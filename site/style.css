@@ -38,7 +38,7 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px;text-dec
 @media (hover:hover){a:hover{text-decoration-color:currentColor}}
 .muted{color:var(--muted)}
 
-header{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);margin-bottom:var(--space-16);font-size:var(--fs-md)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);margin-bottom:var(--space-10);font-size:var(--fs-md)}
 .home{text-decoration:none;font-weight:600}
 nav{display:flex;gap:var(--space-4)}
 nav a{color:var(--muted);text-decoration:none;padding:var(--space-1) 0}
@@ -48,13 +48,14 @@ nav a[aria-current="page"]{color:var(--text);text-decoration:underline;text-deco
 h1{font-size:var(--fs-lg);font-weight:600;margin-bottom:var(--space-2)}
 h2{font-size:var(--fs-base);font-weight:600;margin-bottom:var(--space-1)}
 h2 .muted{font-weight:400}
-h3{font-size:var(--fs-sm);font-weight:500;color:var(--muted);margin:var(--space-10) 0 var(--space-3)}
+h3{font-size:var(--fs-sm);font-weight:500;color:var(--muted);margin:var(--space-8) 0 var(--space-3)}
 main > p{margin-bottom:var(--space-3)}
-main > p.muted:first-child{margin-bottom:var(--space-10)}
+main > p.muted:first-child{margin-bottom:var(--space-8)}
 
-.item{margin-bottom:var(--space-10)}
-.item > p{margin-bottom:var(--space-3)}
-.item > p.muted{margin:var(--space-2) 0 0;font-size:var(--fs-md)}
+.item{margin-bottom:var(--space-6)}
+.item > p{margin-bottom:0}
+.item > p.muted{margin-top:var(--space-1);font-size:var(--fs-sm)}
+.item > p:not(.muted){color:var(--text)}
 
 /* Copyable lines */
 .cmd{display:flex;align-items:baseline;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
@@ -68,6 +69,7 @@ main > p.muted:first-child{margin-bottom:var(--space-10)}
 @media (hover:hover){.copy:hover{color:var(--text)}}
 .copy[data-done]{color:var(--text);text-decoration:none}
 p.muted .copy{padding-left:0}
+p.muted code{font-family:var(--font-copy)}
 
 /* Whole files and prompts */
 .file{margin-top:var(--space-10);border-top:1px solid var(--line)}
@@ -83,3 +85,8 @@ p.muted .copy{padding-left:0}
 footer{margin-top:var(--space-16);font-size:var(--fs-sm);color:var(--muted)}
 ::selection{background:var(--text);color:var(--bg)}
 .cmd + p{margin-top:var(--space-6)}
+.toggle{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;padding:var(--space-2) 0;margin:calc(-1 * var(--space-2)) 0;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;touch-action:manipulation;user-select:none}
+@media (hover:hover){.toggle:hover{color:var(--text)}}
+.toggle[aria-expanded="true"]{color:var(--text)}
+.item > .file{margin-top:var(--space-4)}
