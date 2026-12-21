@@ -6,7 +6,7 @@ Skills and prompts I use with Claude and other agents. Browse them at **[skills.
 
 | Skill | What it does |
 |---|---|
-| [url-design](plugins/url-design/skills/url-design/SKILL.md) | Design, review and fix URLs so they're short, readable, hackable, shareable and permanent. Rules merged from ten guides, plus a URL and sitemap linter. |
+| [url-design](plugins/url-design/skills/url-design/SKILL.md) | Design, review and fix URLs so they're short, readable, hackable, shareable and permanent. Includes a URL and sitemap linter. |
 
 ### Install
 

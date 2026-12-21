@@ -19,10 +19,6 @@ export const skills = [
     added: "2026-12-21",
     summary:
       "Makes your agent design URLs that are short, readable, hackable, shareable and permanent, and lint the ones you already have.",
-    origin: {
-      label: "UX Guidelines for Better URL Design",
-      url: "https://smart-interface-design-patterns.com/articles/ux-guidelines-for-better-url-design/",
-    },
     covers: [
       "Slugs: which words, how many, stop words, verb stems, the standard short forms (/about, /faq, /press)",
       "Hierarchy: few levels, every parent path works, structure follows users, not the org chart",

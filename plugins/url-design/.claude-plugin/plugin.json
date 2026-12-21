@@ -1,7 +1,7 @@
 {
   "name": "url-design",
   "version": "1.0.0",
-  "description": "Design, review and fix URLs: short, readable, hackable, shareable and permanent. Rules merged from ten guides, plus a URL and sitemap linter.",
+  "description": "Design, review and fix URLs: short, readable, hackable, shareable and permanent. Includes a URL and sitemap linter.",
   "author": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
   "homepage": "https://skills.mnsh.me/url-design",
   "repository": "https://github.com/manish-basargekar/skills",

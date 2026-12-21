@@ -123,7 +123,6 @@ for (const s of skills) {
       body: `
 <h1>${esc(s.name)}</h1>
 <p>${esc(s.summary)}</p>
-<p class="muted">From <a href="${s.origin.url}">${esc(s.origin.label)}</a> and the ${s.sources.length - 1} guides it cites.</p>
 
 <h3>Install</h3>
 <p class="muted">Claude Code</p>

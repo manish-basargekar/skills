@@ -7,8 +7,6 @@ description: Design, review and fix URLs so they are short, readable, hackable, 
 
 A URL is interface. People read it in search results and link previews, type it from a poster, say it over the phone, paste it into chats, and trim it to go up a level. A good URL does three jobs: it says **where you are or where you're going**, it **survives being shared** out of context, and it is a **clear signal to search engines**. The way to do all three is to keep it short, plain and stable.
 
-This skill merges ten sources (Smart Interface Design Patterns, Google Search Central, Queensland Government, VA.gov, EU Publications Office, USDA FPAC, Semrush, and essays by Jason Morehead and Michael Soriano). Where they disagree, section 4 picks a side and says why. Per-source notes are in `references/sources.md`; a before → after gallery is in `references/examples.md`.
-
 ## 1. How to work
 
 **Designing a new scheme or route table**
@@ -21,7 +19,7 @@ This skill merges ten sources (Smart Interface Design Patterns, Google Search Ce
 **Reviewing existing URLs**
 1. Gather them: a sitemap, route files (`app/`, `pages/`, `routes.ts`, `urls.py`), or a list.
 2. Run the linter for the mechanical problems: `python3 scripts/lint_urls.py sitemap.xml` (also accepts a text file, args or stdin; `--json` for machine output).
-3. Then judge what a script can't: is the word right, is the hierarchy honest, will it still make sense in five years.
+3. Compare with the before → after gallery in `references/examples.md`. Then judge what a script can't: is the word right, is the hierarchy honest, will it still make sense in five years.
 4. Report as a table: **current → proposed, why, redirect needed (301) yes/no**. Never propose a change to a live URL without its redirect.
 
 **Changing a live URL**: only if the old one is wrong enough to justify it. Add a 301 from old to new in the same change, update internal links and the sitemap, and keep the redirect forever.
@@ -178,3 +176,17 @@ python3 scripts/lint_urls.py urls.txt --max-length 80 --quiet   # errors + warni
 ```
 
 It exits 1 if any error is found, so it can run in CI. It can't judge whether a word is the right word or whether the hierarchy matches how people think; that part is yours.
+
+## Sources
+
+Notes on what each one contributes: `references/sources.md`.
+
+- Smart Interface Design Patterns, UX Guidelines for Better URL Design: https://smart-interface-design-patterns.com/articles/ux-guidelines-for-better-url-design/
+- Google Search Central, URL structure best practices: https://developers.google.com/search/docs/crawling-indexing/url-structure
+- Queensland Government, URL design guidelines and checklist: https://www.forgov.qld.gov.au/information-and-communication-technology/communication-and-publishing/website-and-digital-publishing/website-standards-guidelines-and-templates/url-design-guidelines
+- VA.gov Design System, URL standards: https://design.va.gov/ia/ia-standards/url-standards/
+- EU Publications Office, Web guide, URLs: https://op.europa.eu/en/web/webguide/urls
+- USDA FPAC Design System, URLs and filenames: https://usda-fsa.github.io/fsa-design-system/guides/content/urls-and-filenames.html
+- Semrush, What is a URL?: https://www.semrush.com/blog/what-is-a-url/
+- Jason Morehead, Your Website's URLs Can and Should Be Beautiful: https://opus.ing/posts/your-websites-urls-can-should-be-beautiful
+- Michael Soriano, The Hidden UX of URLs: https://michaelsoriano.com/the-hidden-ux-mastering-url-design-for-better-user-experience/
