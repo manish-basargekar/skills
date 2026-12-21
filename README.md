@@ -44,4 +44,4 @@ site/                               skills.mnsh.me: data.mjs lists everything, b
 
 Add a skill or prompt: write it, add an entry in `site/data.mjs` (and `marketplace.json` for a skill), then `npm run deploy`.
 
-MIT licensed. Xanh Mono, DM Mono and DM Sans are under the SIL Open Font License (`site/fonts/OFL-*.txt`); icons are [Lucide](https://lucide.dev) (ISC, `site/icons/LICENSE.txt`).
+MIT licensed. DM Mono and DM Sans are under the SIL Open Font License (`site/fonts/OFL-*.txt`); icons are [Lucide](https://lucide.dev) (ISC, `site/icons/LICENSE.txt`).

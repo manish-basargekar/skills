@@ -104,7 +104,6 @@ function page({ path, title, description, active, main, status }) {
 <meta name="theme-color" content="#1b1b1b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/xanh-mono.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
@@ -112,6 +111,7 @@ function page({ path, title, description, active, main, status }) {
 <div class="app">
 <header class="bar">
   <p class="where"><span class="dim">~/</span><a href="${site.author.url}">manish</a><span class="dim">/</span><a href="/"><b>skills</b></a></p>
+  <p class="tagline">Skills and prompts I hand my AI agents. Free to install, copy and change.</p>
   <div class="bar-r"><code>npx skills add ${site.repoSlug}</code><button type="button" class="copy icon" data-copy="npx skills add ${site.repoSlug}" aria-label="Copy command">${COPY_ICON}</button><a class="out" href="${site.repo}">GitHub${icon("external-link", 13)}</a></div>
 </header>
 <div class="panes">
@@ -254,7 +254,7 @@ write(
 const paths = ["/", "/prompts", ...S.map((e) => e.href), ...P.map((e) => e.href)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `  <url><loc>${site.url}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.url}/sitemap.xml\n`);
-for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/xanh-mono.woff2", "fonts/xanh-mono-italic.woff2", "fonts/dm-mono-400.woff2", "fonts/dm-mono-500.woff2", "fonts/dm-sans.woff2", "fonts/dm-sans-italic.woff2", "fonts/OFL-xanh-mono.txt", "fonts/OFL-dm-mono.txt", "fonts/OFL-dm-sans.txt", "icons/LICENSE.txt"]) {
+for (const f of ["style.css", "app.js", "favicon.svg", "_headers", "fonts/dm-mono-400.woff2", "fonts/dm-mono-500.woff2", "fonts/dm-sans.woff2", "fonts/dm-sans-italic.woff2", "fonts/OFL-dm-mono.txt", "fonts/OFL-dm-sans.txt", "icons/LICENSE.txt"]) {
   mkdirSync(dirname(join(out, f)), { recursive: true });
   copyFileSync(join(root, "site", f), join(out, f));
 }
