@@ -1,0 +1,13 @@
+// skills.mnsh.me: an assets-only Worker on the personal Cloudflare account.
+//   npm run deploy
+{
+  "name": "skills",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "skills.mnsh.me", "custom_domain": true }],
+  "workers_dev": false
+}

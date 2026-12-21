@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mnsh",
+  "description": "Skills Manish uses and likes. skills.mnsh.me",
+  "owner": { "name": "Manish Basargekar", "url": "https://mnsh.me" },
+  "plugins": [
+    {
+      "name": "url-design",
+      "description": "Design, review and fix URLs: short, readable, hackable, shareable and permanent. Rules merged from ten guides, plus a URL and sitemap linter.",
+      "source": "./plugins/url-design",
+      "category": "design",
+      "homepage": "https://skills.mnsh.me/url-design"
+    }
+  ]
+}

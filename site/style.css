@@ -1,0 +1,85 @@
+/* skills.mnsh.me: a page for reading and copying text.
+   Font roles: --font-ui (system sans) for labels and prose, --font-copy (IBM Plex Mono)
+   for anything you copy: prompts, commands, skill files. Gaps are --space-N = N x 4px.
+   Allowed literals: 1px hairlines, breakpoints. */
+
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(/fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+button{font:inherit}
+p,h1,h2,h3{overflow-wrap:break-word}
+p{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+[id]{scroll-margin-top:24px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+
+:root{
+  color-scheme:light dark;
+  --bg:#fff; --text:#161616; --muted:#6f6f6f; --line:#e4e4e4; --wash:#f6f6f6;
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-copy:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --fs-sm:13px; --fs-md:14px; --fs-base:15px; --fs-lg:18px;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px;
+  --space-8:32px; --space-10:40px; --space-16:64px;
+  --measure:720px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#111; --text:#e6e6e6; --muted:#8d8d8d; --line:#2a2a2a; --wash:#191919}
+}
+
+body{background:var(--bg);color:var(--text);font:var(--fs-base)/1.6 var(--font-ui);
+  max-width:var(--measure);margin:0 auto;
+  padding:var(--space-8) max(var(--space-4),env(safe-area-inset-right)) var(--space-16) max(var(--space-4),env(safe-area-inset-left))}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--muted)}
+@media (hover:hover){a:hover{text-decoration-color:currentColor}}
+.muted{color:var(--muted)}
+
+header{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);margin-bottom:var(--space-16);font-size:var(--fs-md)}
+.home{text-decoration:none;font-weight:600}
+nav{display:flex;gap:var(--space-4)}
+nav a{color:var(--muted);text-decoration:none;padding:var(--space-1) 0}
+nav a[aria-current="page"]{color:var(--text);text-decoration:underline;text-decoration-color:currentColor}
+@media (hover:hover){nav a:hover{color:var(--text)}}
+
+h1{font-size:var(--fs-lg);font-weight:600;margin-bottom:var(--space-2)}
+h2{font-size:var(--fs-base);font-weight:600;margin-bottom:var(--space-1)}
+h2 .muted{font-weight:400}
+h3{font-size:var(--fs-sm);font-weight:500;color:var(--muted);margin:var(--space-10) 0 var(--space-3)}
+main > p{margin-bottom:var(--space-3)}
+main > p.muted:first-child{margin-bottom:var(--space-10)}
+
+.item{margin-bottom:var(--space-10)}
+.item > p{margin-bottom:var(--space-3)}
+.item > p.muted{margin:var(--space-2) 0 0;font-size:var(--fs-md)}
+
+/* Copyable lines */
+.cmd{display:flex;align-items:baseline;gap:var(--space-3);padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+.cmd:first-of-type{border-top:1px solid var(--line)}
+.cmd + .cmd{border-top:0}
+.cmd code{flex:1;font:var(--fs-md)/1.5 var(--font-copy);overflow-wrap:anywhere}
+.copy{background:none;border:0;color:var(--muted);cursor:pointer;font:var(--fs-sm)/1 var(--font-ui);
+  padding:var(--space-2) 0 var(--space-2) var(--space-2);margin:calc(-1 * var(--space-2)) 0;
+  text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;
+  touch-action:manipulation;user-select:none}
+@media (hover:hover){.copy:hover{color:var(--text)}}
+.copy[data-done]{color:var(--text);text-decoration:none}
+p.muted .copy{padding-left:0}
+
+/* Whole files and prompts */
+.file{margin-top:var(--space-10);border-top:1px solid var(--line)}
+.file-bar{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-4);
+  padding:var(--space-2) 0;font-size:var(--fs-sm);color:var(--muted);
+  position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line)}
+.file pre{font:var(--fs-md)/1.7 var(--font-copy);white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--space-4) 0;tab-size:2}
+
+.notes{padding-left:var(--space-4);color:var(--muted);font-size:var(--fs-md);margin-top:var(--space-3)}
+.sources{padding-left:var(--space-6);font-size:var(--fs-md)}
+.sources li + li{margin-top:var(--space-1)}
+
+footer{margin-top:var(--space-16);font-size:var(--fs-sm);color:var(--muted)}
+::selection{background:var(--text);color:var(--bg)}
+.cmd + p{margin-top:var(--space-6)}
