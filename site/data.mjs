@@ -246,4 +246,14 @@ export const prompts = [
     for: "Claude Code",
     summary: "Reads your Claude Code history and setup, and ranks what's worth turning into automations, skills or small tools. Builds nothing until you pick.",
   },
+  {
+    slug: "optimize-web-fonts",
+    name: "Faster web fonts",
+    file: "prompts/optimize-web-fonts.md",
+    added: "2026-12-22",
+    for: "any agent",
+    summary: "Subsets and splits a site's web fonts to cut bytes without changing a pixel, and proves it with before/after pixel diffs.",
+    url: "https://x.com/shuding/status/2115855028737200211",
+    urlLabel: "Shu Ding on X",
+  },
 ];

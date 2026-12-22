@@ -158,7 +158,7 @@ function fileView(e) {
     link(e.raw, "Raw", "file-code"),
     e.mine ? link(`/${e.slug}.zip`, "Zip", "download", " download") : "",
     e.mine ? link(`${site.repo}/tree/main/${e.dir}`, "GitHub", "external-link") : "",
-    e.url ? link(e.url, esc(new URL(e.url).host), "external-link") : "",
+    e.url ? link(e.url, esc(e.urlLabel || new URL(e.url).host), "external-link") : "",
     e.repo ? link(`https://github.com/${e.repo}`, "GitHub", "external-link") : "",
 ].filter(Boolean);
   if (e.kind === "prompt") tools.shift(); // prompts have nothing to install

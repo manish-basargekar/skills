@@ -37,6 +37,7 @@ Claude Code users can also add the repo as a plugin marketplace: `/plugin market
 | Prompt | For |
 |---|---|
 | [What should I automate?](prompts/find-automations.md) | Claude Code. Mines your own history for automations, skills and small tools worth building. |
+| [Faster web fonts](prompts/optimize-web-fonts.md) | Any agent. Subsets and splits a site's web fonts without changing a pixel. From [Shu Ding](https://x.com/shuding/status/2115855028737200211). |
 
 ## Layout
 
