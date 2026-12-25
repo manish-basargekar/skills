@@ -35,6 +35,11 @@ LONG_FORMS = {"about-us": "/about", "contact-us": "/contact", "frequently-asked-
               "about-our-company": "/about", "press-releases": "/press", "our-team": "/team"}
 SYSTEM_ID = re.compile(r"^(\d{6,}|[0-9a-f]{16,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(tab|page|art|doc|item|node)id\d+)$", re.I)
 FILE_EXT = re.compile(r"\.[a-z0-9]{2,5}$", re.I)
+TIME_WORDS = {"new", "newest", "latest", "current", "upcoming", "recent"}
+STEP_SEG = re.compile(r"^(step|page|part|stage|screen)-?\d+$", re.I)
+NEW_NAMES = re.compile(r"(^|-)new-(york|jersey|zealand|delhi|mexico|orleans|england|hampshire|south-wales|brunswick|caledonia|guinea|year|years|balance)($|-)")
+SEARCH_KEYS = {"q", "query", "search", "s", "term", "keyword", "keywords"}
+YEAR_ROUNDUP = re.compile(r"(^|-)(for|in|of)-(19|20)\d\d($|-)")
 
 
 def read_inputs(args):
@@ -97,7 +102,7 @@ def lint(url, max_len):
         add(WARN, "double-slash", "Path has '//'.")
     if ";" in raw_path:
         add(ERROR, "matrix-session", "Path has ';' (often ;jsessionid=…); keep sessions in cookies.")
-    if re.search(r"[A-Z]", raw_path):
+    if re.search(r"[A-Z]", re.sub(r"%[0-9A-Fa-f]{2}", "", raw_path)):
         add(ERROR, "case", "Uppercase in path; paths are case-sensitive. Use lowercase and 301 the rest.")
     if "_" in raw_path:
         add(WARN, "underscore", "Underscore in path; separate words with hyphens.")
@@ -114,6 +119,12 @@ def lint(url, max_len):
     last = segments[-1] if segments else ""
     if len(segments) > 4:
         add(WARN, "depth", f"{len(segments)} path segments; flatten (e.g. /locations/havelock).")
+    if segments and segments[0].lower() in ("home", "homepage", "index", "start"):
+        add(WARN, "home-path", f"'/{segments[0]}' duplicates the home page; the home page is '/'.")
+    steps = [s for s in segments if STEP_SEG.match(s)]
+    if steps:
+        nested = " (nested; keep steps flat)" if len(steps) > 1 else ""
+        add(WARN, "numbered-step", f"{', '.join(steps)}: name steps after what they ask (/checkout/shipping, /checkout/payment){nested}.")
     for seg in segments:
         low = seg.lower()
         if TECH_EXT.search(seg):
@@ -123,13 +134,19 @@ def lint(url, max_len):
         if low in ("cgi-bin", "servlet", "webapp", "default", "php", "asp"):
             add(WARN, "technology", f"'{seg}' is an implementation detail.")
         if SYSTEM_ID.match(FILE_EXT.sub("", seg)):
-            add(WARN, "system-id", f"'{seg}' looks like a system ID; use words, or id-plus-slug.")
+            add(WARN, "system-id", f"'{seg}' looks like a system ID; on public pages use words, or id-plus-slug. (Fine on private pages like order numbers, if random.)")
         if "--" in seg or seg.startswith("-") or seg.endswith("-"):
             add(WARN, "hyphens", f"'{seg}' has doubled or edge hyphens.")
         if low in LONG_FORMS:
             add(INFO, "long-form", f"'{seg}' → '{LONG_FORMS[low]}' is the standard short form.")
         if low in ROT_WORDS:
             add(INFO, "rot-word", f"'{seg}' will go stale; name the thing, not its status.")
+        elif not FILE_EXT.search(seg):
+            stale = [w for w in re.split(r"[-_.]", NEW_NAMES.sub("-", low)) if w in TIME_WORDS]
+            if stale:
+                add(INFO, "rot-word", f"'{seg}' has {', '.join(stale)}; it goes stale. Name the thing, not its status.")
+            if YEAR_ROUNDUP.search(low):
+                add(INFO, "year-in-slug", f"'{seg}' carries a year. Updated in place every year? Drop it. A new piece each year? Keep it, and never reuse the URL.")
         if EMAIL.search(seg):
             add(ERROR, "pii", f"Path segment looks like an email address; no personal data in URLs.")
         words = re.split(r"[-_.]", FILE_EXT.sub("", low))
@@ -163,7 +180,12 @@ def lint(url, max_len):
             if v == "":
                 add(WARN, "empty-param", f"'{k}' is empty; omit empty and default parameters.")
             if (re.search(r"[A-Z]", k) or "_" in k) and not TRACKING_KEYS.match(kl) and kl not in SESSION_KEYS:
-                add(INFO, "param-key-style", f"Key '{k}': prefer lowercase, hyphenated keys.")
+                add(INFO, "param-key-style", f"Key '{k}': prefer one lowercase word (sort, not sortBy or sort_by).")
+            if re.search(r"(^|[-_])?id$", kl) and kl not in ("sid", "paid", "valid", "grid") or SYSTEM_ID.match(v):
+                add(INFO, "id-param", f"'{k}={v}' identifies a resource; make it a path segment with a slug (/products/4821-blue-kettle).")
+            if (re.fullmatch(r"[a-z]+([A-Z][a-z0-9]*)+", v) or re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)+", v)) \
+                    and kl not in SESSION_KEYS and kl not in SEARCH_KEYS and not TRACKING_KEYS.match(kl):
+                add(INFO, "param-value-style", f"Value '{v}': lowercase and hyphenated (sort=price-low, not priceAsc).")
             if re.fullmatch(r"(page|p)", kl) and v == "1":
                 add(INFO, "default-param", f"'{k}=1' is the default; drop it.")
         dups = [k for k, c in Counter(keys).items() if c > 1]
@@ -191,9 +213,10 @@ def lint_set(results):
     by_lower = defaultdict(set)
     slash, no_slash = 0, 0
     for r in results:
-        p = urlsplit(r["url"] if "://" in r["url"] else "https://" + r["url"].lstrip("/"))
-        key = ((p.hostname or "") + p.path).lower().rstrip("/")
-        by_lower[key].add(r["url"])
+        u = r["url"]
+        p = urlsplit(u if "://" in u or u.startswith("/") else "https://" + u)
+        key = ((p.hostname or "") + p.path).lower().rstrip("/") + ("?" + p.query if p.query else "")
+        by_lower[key].add(r["url"].split("#", 1)[0])
         last = p.path.rsplit("/", 1)[-1]
         if p.path not in ("", "/") and not FILE_EXT.search(last):
             if p.path.endswith("/"):
@@ -204,6 +227,24 @@ def lint_set(results):
         if len(variants) > 1:
             issues.append({"severity": ERROR, "rule": "duplicate",
                            "message": f"Same page under {len(variants)} URLs (case/slash variants): {', '.join(sorted(variants))}"})
+    known = defaultdict(set)
+    for r in results:
+        u = r["url"]
+        p = urlsplit(u if "://" in u or u.startswith("/") else "https://" + u)
+        segs = [s for s in p.path.lower().split("/") if s]
+        known[p.hostname or ""].add("/" + "/".join(segs))
+    missing = []
+    for host, paths in known.items():
+        for path in sorted(paths):
+            segs = path.strip("/").split("/")
+            for n in range(1, len(segs)):
+                parent = "/" + "/".join(segs[:n])
+                if parent not in paths and parent not in missing:
+                    missing.append(parent)
+    if missing:
+        shown = ", ".join(missing[:10]) + (f" (+{len(missing) - 10} more)" if len(missing) > 10 else "")
+        issues.append({"severity": INFO, "rule": "missing-parent",
+                       "message": f"Parent paths not in this list: {shown}. People trim URLs to go up; each should be a page or redirect to one."})
     if slash and no_slash:
         issues.append({"severity": WARN, "rule": "trailing-slash",
                        "message": f"Mixed trailing slashes ({slash} with, {no_slash} without); pick one and 301 the other."})
@@ -217,7 +258,11 @@ def main():
     max_len = 75
     if "--max-length" in argv:
         i = argv.index("--max-length")
-        max_len = int(argv[i + 1])
+        try:
+            max_len = int(argv[i + 1])
+        except (IndexError, ValueError):
+            print("--max-length needs a number, e.g. --max-length 80", file=sys.stderr)
+            return 2
         del argv[i:i + 2]
     args = [a for a in argv if a not in ("--json", "--quiet")]
     if not args or args[0] in ("-h", "--help"):

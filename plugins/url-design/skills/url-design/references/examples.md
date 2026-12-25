@@ -88,3 +88,17 @@ make-long-names.bureauofnames.gov                                               
 | `fsassy.gov` | `fsa-ssy.gov`, ideally `ssy.fsa.gov` |
 | `na111.salesforce.com` | `acme.salesforce.com` |
 | `queenslandgovt.gov.au` | `queensland-govt.gov.au` |
+
+## A shop, before launch
+From a test review of a Next.js plant shop. Nothing was live, so no redirects.
+| Before | After | Why |
+|---|---|---|
+| `/Home` | `/` | the home page is the root |
+| `/about-us`, `/contact-us` | `/about`, `/contact` | standard short forms |
+| `/shop?Category=&sortBy=priceAsc&page=1&color=green&color=white` | `/shop/indoor-plants?color=green,white&sort=price-low` | category in the path; empty key and `page=1` gone; one-word keys; short lowercase values; commas |
+| `/shop/product/8823441190` | `/products/monstera-deliciosa` | words, not a database ID; one URL whatever the category |
+| `/blog/10-best-new-indoor-plants-for-2026` | `/blog/best-indoor-plants` | count, "new" and the year all go stale (updated in place each year) |
+| `/my_account/orders` | `/account/orders` | hyphens; "my" adds nothing |
+| `/checkout/step1/step2` | `/checkout/shipping`, `/checkout/payment` | flat steps, named for what they ask |
+| `/order-confirmation?email=jane@x.com&orderId=55` | `/checkout/confirmation` (order from the session) | no personal data; no guessable IDs |
+

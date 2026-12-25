@@ -18,9 +18,10 @@ A URL is interface. People read it in search results and link previews, type it 
 
 **Reviewing existing URLs**
 1. Gather them: a sitemap, route files (`app/`, `pages/`, `routes.ts`, `urls.py`), or a list.
+   Route files aren't URLs yet: turn each into a realistic sample first. Fill `[param]` with a real-looking value, drop route groups `(marketing)`, give a catch-all one example, and use the real host so length checks are right (or `example.com`, and say so).
 2. Run the linter for the mechanical problems: `python3 scripts/lint_urls.py sitemap.xml` (also accepts a text file, args or stdin; `--json` for machine output).
 3. Compare with the before → after gallery in `references/examples.md`. Then judge what a script can't: is the word right, is the hierarchy honest, will it still make sense in five years.
-4. Report as a table: **current → proposed, why, redirect needed (301) yes/no**. Never propose a change to a live URL without its redirect.
+4. Report as a table: **current → proposed, why, redirect needed (301) yes/no**. Never propose a change to a live URL without its redirect. Before launch there is nothing to redirect: rename freely, and say "no (not live yet)" in that column.
 
 **Changing a live URL**: only if the old one is wrong enough to justify it. Add a 301 from old to new in the same change, update internal links and the sitemap, and keep the redirect forever.
 
@@ -58,12 +59,15 @@ A URL is interface. People read it in search results and link previews, type it 
 ### Hide the machinery
 - **No technology:** no `.php`, `.asp(x)`, `.jsp`, `.do`, `.cgi`, `index.html`, `home.html`, `/cgi-bin/`. They change when the stack changes. Extensions that describe the *content* are fine for real files (`.pdf`, `.jpg`, `.csv`).
 - **No system identifiers** when a word will do: `/licensing` not `/tabid23`, `/articles/about-the-moon` not `/Articles.aspx?articleid=12`, `/products/blue-kettle` not `?product_id=65847135468`. If an ID is needed for uniqueness, put it with a slug: `/products/4821-blue-kettle` or `/products/blue-kettle-4821`, and redirect wrong slugs to the right one.
+- **IDs that do show (orders, invoices, shared files) are random, not sequential.** `/orders/55` invites guessing `/orders/56` and tells competitors your volume. A number is fine on a private page where no word would help (`/account/orders/482913`).
 - **No session IDs, tokens or temporary state** in URLs. Use cookies.
+- **Links that must carry a secret** (magic sign-in links, guest order links, share links) are the exception. Make the token long and random, single-use or expiring, and good for that one thing only. Send `Referrer-Policy: no-referrer` on the page, and on the first visit swap it for a cookie and redirect to the clean URL.
 - **No ports, no development leftovers** (`/newstyle/`, `v2.`, `/test/`, `/staging/`) in production.
 - **Drop `www`** (or pick it), and make the other form redirect. Always `https`; `http` redirects.
 
 ### Dates and languages
 - **Date-specific documents carry their date:** `/2025/03/board-minutes`, `/news/2025-03-31-budget`. Use `YYYY`, `YYYY/MM` or `YYYY-MM-DD`, as precise as the content needs. Evergreen pages get no date.
+- **Yearly roundups: decide edition or evergreen.** Updated in place each year: no year in the slug (`/blog/best-indoor-plants`), and show "Updated 2026" on the page. A new piece each year, old ones kept: the year in the slug (`/blog/best-indoor-plants-2026`), a new URL every year, never reused.
 - **Multilingual sites use a language subfolder**: `/en/`, `/fr/`, `/de/`. Translations should differ *only* in that code (`/en/about-us/who-we-are` ↔ `/fr/about-us/who-we-are`) so switching language is a one-segment edit.
 - Multi-regional: country domain (`example.de`) or country folder (`example.com/de/`).
 
@@ -75,7 +79,7 @@ A URL is interface. People read it in search results and link previews, type it 
 ### Query parameters
 Parameters are for state that *modifies* a view (filter, sort, search, page), not for *identifying* a resource. If changing a parameter gives a completely different page, make it a path segment.
 - **Standard encoding:** `?key=value&key2=value2`. Multiple values for one key use commas: `?color=purple,pink` (not `color=purple&color=pink`, not brackets or colons).
-- **Keys are one clear word, lowercase:** `q`, `page`, `sort`, `color`, `size`. Not `parm`, `key`, `x`, `N`, `Ne`. Values are lowercase and hyphenated: `sort=price-low-to-high`.
+- **Keys are one clear word, lowercase:** `q`, `page`, `sort`, `color`, `size`. Not `parm`, `key`, `x`, `N`, `Ne`. Values are lowercase and hyphenated, and short, because the whole URL still has to fit in 80: `sort=price-low`, `sort=newest`, not `sortBy=priceAsc` or `sort=price-low-to-high`.
 - **Omit empty and default values.** `?page=1&filter=` should be the bare URL. After a form submits, redirect to the cleaned URL.
 - **Always the same order** for the same keys, so one view has one URL.
 - **As few as possible.** Remove anything that doesn't change the content.
@@ -91,13 +95,22 @@ Parameters are for state that *modifies* a view (filter, sort, search, page), no
 - **After a POST, redirect to a GET URL** for the result (Post/Redirect/Get). Never show results that only exist as a POST response.
 
 ### Multi-step forms
-- Link to the form's root (`/apply-for-x/`), never to a step inside it.
+- Link to the form's root (`/apply-for-x/`), never to a step inside it. The root shows the first step or redirects to the first unfinished one.
 - Keep steps flat: `/apply/contact`, `/apply/address`, not `/apply/contact/address`.
 - Use standard step names: `/introduction`, `/review-and-submit`, `/confirmation`.
 - Repeated items count from 1: `/dependent-1-contact`, `/dependent-2-contact`.
-- Name steps after the question, not the chapter, so renaming a chapter doesn't break URLs.
+- Name steps after the question, not the chapter, so renaming a chapter doesn't break URLs. Never `step1`, `step2`.
+- Checkout: `/checkout` → `/checkout/shipping`, `/checkout/payment`, `/checkout/review`, `/checkout/confirmation`. After the order is placed, redirect to the confirmation and read the order from the session, not from the URL. The permanent record lives at `/account/orders/<random-number>`.
+
+### Shops and catalogues
+- **Categories go in the path** when they're pages worth linking from the nav and finding in search: `/shop/indoor-plants`. Filters within them (colour, size, price, sort, page) are parameters.
+- **Products get their own folder**, not nested under a category: `/products/monstera-deliciosa`. A product in three categories then has one URL, not three, and a product slug can't collide with a category slug.
+- **Product slugs are unique.** If two products could share a name, add a short id (`/products/monstera-deliciosa-4821`) and redirect a wrong slug with the right id to the right URL.
+- **Filtered and sorted views canonicalize** to the category or `/shop`, and crawlers stay off filter combinations (section 2, Query parameters).
+- **No empty folders:** if `/products` has no page of its own, redirect it to `/shop`.
 
 ### Permanence
+- **"301" in this skill means any permanent redirect.** 308 is the same to search engines and keeps the method; Next.js `permanent: true` sends 308.
 - **URLs should never stop working.** Moved: 301. Temporarily elsewhere: 302/307. Removed on purpose: 410 with a helpful page. Redirect whole sections with one rule (`/news-room/*` → `/media-center/newsroom/*`).
 - **Once a URL is public, leave it alone** unless it's actively wrong. Design for the next five years: will this URL still make sense if the content evolves, the team is renamed, or the stack changes?
 
@@ -164,7 +177,7 @@ Put the decided policy in the project (README, design system, or `docs/urls.md`)
 
 ## 6. The linter
 
-`scripts/lint_urls.py` checks lists of URLs for the mechanical rules above: case, separators, characters, length, depth, technology extensions, system IDs, session and tracking parameters, empty and generic parameter keys, repeated keys, hash routing, stop words, repeated words, and, across the whole list, case-duplicates and mixed trailing-slash policy. Python 3 standard library only.
+`scripts/lint_urls.py` checks lists of URLs for the mechanical rules above: case, separators, characters, length, depth, technology extensions, `/home`, numbered form steps, system IDs, words and years that go stale, session and tracking parameters, personal data, empty and generic parameter keys, camelCase values, IDs passed as parameters, repeated keys, hash routing, stop words, repeated words, and, across the whole list, case and slash duplicates, mixed trailing-slash policy and parent paths that aren't in the list. Notes (`·`) are prompts to judge, not faults; `--quiet` hides them. Python 3 standard library only.
 
 ```sh
 python3 scripts/lint_urls.py https://example.com/About_Us/index.php?sid=9f8e
@@ -176,6 +189,12 @@ python3 scripts/lint_urls.py urls.txt --max-length 80 --quiet   # errors + warni
 ```
 
 It exits 1 if any error is found, so it can run in CI. It can't judge whether a word is the right word or whether the hierarchy matches how people think; that part is yours.
+
+## 7. Framework notes
+
+- **Next.js (app router):** `trailingSlash` defaults to `false`, which already redirects `/about/` to `/about`. Lowercase stray uppercase paths in `proxy.ts` (`middleware.ts` before Next 16). Set canonicals with `alternates: { canonical: '/shop' }` in `generateMetadata`. Redirects in `next.config` with `permanent: true` (308). Read comma lists with `searchParams.get('color')?.split(',')`, and `router.replace` to a cleaned URL when a filter changes.
+- **Astro:** `trailingSlash` defaults to `'ignore'`, which serves both forms: set `'never'` or `'always'`. On a static build, `redirects` in the config become meta-refresh pages unless the adapter or host writes real redirects (Vercel, Netlify and Cloudflare adapters do); check with `curl -I`.
+- **SPAs (React Router, Vue Router, TanStack Router):** history mode, never hash mode. Keep view state in search params (`useSearchParams`), so the address bar is always shareable.
 
 ## Sources
 
